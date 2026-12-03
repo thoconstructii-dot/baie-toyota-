@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Baie Toyota</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work — prezentare de șantier pentru client
+   IDEA panoul unui proiect 4D: scena 3D + fișa etapei + bandă de timp
+   PICTURE baia construită în birou, etapă cu etapă, cu etichete pe elemente
+   COLOUR navy #14233c, portocaliu #e8792b, alb; scena luminoasă
+   TYPE Barlow Condensed + Inter
+   LAYOUT laptop: scenă stânga, fișă dreapta, bandă de timp jos; telefon: scenă, bandă, fișă */
+:root{--navy:#14233c;--navy2:#1b2d4b;--ink:#0e1828;--or:#e8792b;--fog:#c9d2de;--line:rgba(201,210,222,.16);
+ --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,Segoe UI,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:#f3f5f8;font-family:var(--body);overflow-x:clip}
+.app{height:100svh;min-height:560px;display:grid;grid-template-rows:auto auto 1fr}
+header{background:var(--navy);border-bottom:2px solid var(--or);padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:24px;letter-spacing:.04em;font-weight:700;white-space:nowrap}
+.brand span{color:var(--or);font-weight:500;margin-left:6px}
+.proj{font-size:13px;color:var(--fog);line-height:1.35}
+.proj b{color:#fff;font-weight:600}
+.main{display:grid;grid-template-columns:1fr 360px;min-height:0}
+.stage{position:relative;min-height:0;overflow:hidden;background:#e9edf1}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-125%);font:700 14px var(--body);color:#0e1828;background:rgba(255,255,255,.94);border:2.5px solid var(--or);padding:6px 11px;border-radius:7px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lb::after{content:"";position:absolute;left:calc(50% - 1px);top:100%;width:3px;height:16px;background:var(--or)}
+.lb::before{content:"";position:absolute;left:calc(50% - 7px);top:calc(100% + 12px);width:14px;height:14px;border-radius:50%;background:var(--or);border:2px solid #fff}
+.views{position:absolute;top:12px;left:max(12px,env(safe-area-inset-left,0px));right:12px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.views button{font:600 12px var(--body);color:#fff;background:rgba(20,35,60,.88);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+.views button[aria-pressed="true"]{border-color:var(--or);color:var(--or)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.hint{position:absolute;bottom:10px;left:max(12px,env(safe-area-inset-left,0px));font-size:11.5px;color:#14233c;background:rgba(255,255,255,.75);padding:3px 8px;border-radius:4px}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:600 15px var(--body);color:#14233c}
+aside{background:var(--navy);border-left:1px solid var(--line);overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.day{font:600 13px var(--body);color:var(--or);letter-spacing:.04em}
+aside h2{font-family:var(--display);font-size:30px;font-weight:600;line-height:1.05;margin:4px 0 8px}
+aside p{margin:0;color:var(--fog);font-size:14px;line-height:1.55}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--or),#ffb072);border-radius:4px;transition:width .5s ease}
+.lbl{font-size:12px;color:var(--or);font-weight:600;margin-bottom:6px}
+ul.ops{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+ul.ops li{font-size:14px;line-height:1.45;padding-left:18px;position:relative}
+ul.ops li::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;background:var(--or);border-radius:2px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.kpi b{display:block;font:600 22px var(--display);color:#fff;white-space:nowrap}
+.kpi span{font-size:12px;color:var(--fog)}
+.note{font-size:12px;color:var(--fog);line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
+footer{background:var(--navy2);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px}
+#play{min-width:150px;font:700 16px var(--body);color:#fff;background:var(--or);border:2px solid var(--or);border-radius:10px;padding:14px 18px;cursor:pointer;box-shadow:0 4px 14px rgba(232,121,43,.45)}
+#play:hover{filter:brightness(1.08)}
+.track{flex:1;display:flex;flex-direction:column;gap:4px}
+input[type=range]{width:100%;accent-color:var(--or)}
+.ticks{display:grid;grid-template-columns:repeat(9,minmax(86px,1fr));gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:2px}
+.ticks button{scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:1px;font:700 15px var(--body);color:#fff;background:var(--navy2);border:1.5px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;text-align:left;white-space:nowrap}
+.ticks button small{font:600 11px var(--body);color:var(--or)}
+.ticks button:hover{border-color:var(--fog)}
+.ticks button.on{background:var(--or);border-color:var(--or)}
+.ticks button.on small{color:#fff}
+@media (max-width:860px){
+ .app{height:auto;min-height:0}
+ .main{grid-template-columns:1fr}.stage{height:62vh;min-height:380px}
+ aside{border-left:0;border-top:1px solid var(--line)}
+ footer{order:0}
+}
+@media (max-width:640px){footer.top{flex-wrap:wrap}#play{width:100%}.ticks{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}}
+@media (max-width:520px){.ticks button{font-size:12.5px;padding:7px 9px}.views button{padding:6px 8px;font-size:11px}.lb{font-size:12px;padding:4px 8px}}
+.sec{background:#f4f6f9;color:#14233c;padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.sec .in{max-width:1240px;margin:0 auto}
+.sec h3{font-family:var(--display);font-size:clamp(30px,4vw,42px);font-weight:600;line-height:1.05;margin:0 0 6px;border-left:5px solid var(--or);padding-left:12px}
+.sec .lead{margin:0 0 22px;color:#4a5566;font-size:16px}
+.sec .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.sec figure{margin:0;background:#fff;border:1px solid #dde3ea;border-radius:10px;overflow:hidden}
+.sec figure.wide{grid-column:1/-1}
+.sec img{display:block;width:100%;height:auto}
+.sec figcaption{padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:14.5px;line-height:1.45}
+.sec figcaption b{font-size:16px}
+.sec figcaption span{color:#4a5566}
+.sec .foot{margin:22px 0 0;font-size:13px;color:#5b6470}
+@media (max-width:700px){.sec .grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="app">
+ <header>
+  <div class="brand">TEOBTI<span>CONSTRUCT</span></div>
+  <div class="proj"><b>Baie Toyota</b><br>4,00 × 1,50 m · 3 pereți noi pe schelet metalic · proiect 4D în 9 pași</div>
+ </header>
+ <footer class="top">
+  <button id="play" aria-pressed="false">▶ Redă tot</button>
+  <div class="track"><div class="ticks" id="ticks" role="tablist" aria-label="Etapele lucrării"></div></div>
+ </footer>
+ <div class="main">
+  <div class="stage">
+   <div id="load">Se încarcă scena 3D…</div>
+   <canvas id="view" aria-label="Scena 3D a băii"></canvas>
+   <div id="labels"></div>
+   <div class="views" id="views"></div>
+   <div class="hint">Trage pentru rotire · ciupește pentru zoom</div>
+  </div>
+  <aside>
+   <div><div class="day" id="day"></div><h2 id="ttl"></h2><p id="desc"></p></div>
+   <div class="bar"><i id="prog"></i></div>
+   <div><div class="lbl">Ce facem în această etapă</div><ul class="ops" id="ops"></ul></div>
+   <div class="kpis">
+    <div class="kpi"><b>4,00 × 1,50 m</b><span>suprafață baie</span></div>
+    <div class="kpi"><b>10 zile</b><span>durată execuție</span></div>
+    <div class="kpi"><b>60×120</b><span>Calacatta alb / Gold</span></div>
+    <div class="kpi"><b>≈ 30 cm</b><span>liber la tabloul electric</span></div>
+   </div>
+   <div class="note">Proiect orientativ, întocmit de TEOBTI CONSTRUCT S.R.L. · tel. 0735 032 668. Cotele finale se confirmă la măsurătoarea pe teren.</div>
+  </aside>
+ </div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+// Baie Toyota în biroul patronului — Toyo București Sud
+// X: 0..7.5 (birou), Z: 0..5.5, Y sus. Baia: x 0..4, z 0..1.5 (colț pereți existenți x=0 și z=0)
+function buildScene(THREE, scene) {
+  const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0 }, o));
+  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const all = new THREE.Group(); scene.add(all);
+  const G = n => { const g = new THREE.Group(); g.name = n; all.add(g); return g; };
+  const CUT = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.3); const cutMats = [];
+  const cm = m => { const k = m.clone(); cutMats.push(k); return k; };
+  const box = (g, m, x0, y0, z0, x1, y1, z1, sh = true) => { const b = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0)), m);
+    b.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); b.castShadow = sh; b.receiveShadow = true; g.add(b); return b; };
+  const cyl = (g, m, r, h, x, y, z, rx = 0, rz = 0, seg = 16) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); c.position.set(x, y, z); c.rotation.x = rx; c.rotation.z = rz; c.castShadow = true; g.add(c); return c; };
+
+  // ---------- texturi ----------
+  function canvasTex(w, h, draw, rep = [1, 1]) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); return t; }
+  function marble(gold, s) { seed = s; return canvasTex(512, 1024, (x, w, h) => {
+      const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, gold ? '#f3eee6' : '#f6f5f2'); gr.addColorStop(1, gold ? '#ece5d8' : '#eeedea'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${170 + rnd() * 60},${170 + rnd() * 60},${170 + rnd() * 60},0.05)`; x.beginPath(); x.arc(rnd() * w, rnd() * h, 2 + rnd() * 14, 0, 7); x.fill(); }
+      const vein = (wid, col, blur) => { x.save(); x.filter = `blur(${blur}px)`; x.strokeStyle = col; x.lineWidth = wid; x.beginPath(); let px = rnd() * w, py = -20; x.moveTo(px, py);
+        while (py < h + 20) { px += 25 + (rnd() - 0.3) * 60; py += 60 + rnd() * 110; x.lineTo(px, py); } x.stroke(); x.restore(); };
+      for (let k = 0; k < 2; k++) vein(14 + rnd() * 16, gold ? 'rgba(200,170,120,0.25)' : 'rgba(160,160,168,0.2)', 10);
+      for (let k = 0; k < 2; k++) vein(2 + rnd() * 2, gold ? 'rgba(175,140,85,0.6)' : 'rgba(130,132,140,0.5)', 1.2);
+      for (let k = 0; k < 2; k++) vein(0.8, gold ? 'rgba(185,150,100,0.4)' : 'rgba(140,140,148,0.35)', 0.5);
+    }); }
+  const wood = canvasTex(1024, 1024, (x, w, h) => { x.fillStyle = '#8a5a35'; x.fillRect(0, 0, w, h); const pl = h / 8;
+    for (let r = 0; r < 8; r++) { const off = (r % 3) * w / 3; const tone = 115 + rnd() * 35; x.fillStyle = `rgb(${tone + 35},${tone - 5},${tone - 45})`; x.fillRect(0, r * pl, w, pl);
+      for (let i = 0; i < 40; i++) { x.strokeStyle = `rgba(90,55,25,${0.08 + rnd() * 0.15})`; x.lineWidth = 1 + rnd() * 2; const y = r * pl + rnd() * pl; x.beginPath(); x.moveTo(0, y); for (let k = 0; k <= 10; k++) x.lineTo(k * w / 10, y + Math.sin(k + i) * 3); x.stroke(); }
+      x.fillStyle = 'rgba(60,40,20,0.55)'; x.fillRect(0, r * pl, w, 2); for (let k = 0; k < 3; k++) x.fillRect((off + k * w / 3) % w, r * pl, 2, pl); } }, [4, 4]);
+  const walnut = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#5b3a22'; x.fillRect(0, 0, w, h); for (let i = 0; i < 120; i++) { x.strokeStyle = `rgba(${30 + rnd() * 40},${18 + rnd() * 20},10,${0.2 + rnd() * 0.3})`; x.lineWidth = 1 + rnd() * 3;
+      const y = rnd() * h; x.beginPath(); x.moveTo(0, y); for (let k = 0; k <= 8; k++) x.lineTo(k * w / 8, y + Math.sin(k * 0.7 + i) * 6); x.stroke(); } });
+  const MW = [marble(false, 3), marble(false, 17), marble(false, 29), marble(false, 41)];
+  const MG = [marble(true, 5), marble(true, 23), marble(true, 37)];
+  const mat = {
+    floor: M(0xd9c2a8, { map: wood, roughness: 0.45 }), wallOld: M(0xe8e6e1), wallOff: M(0xf1f0ed), armst: M(0xf2f2ef, { roughness: 0.95, emissive: 0x9a9a96 }), grid: M(0xdcdcd8, { metalness: 0.4, roughness: 0.5 }),
+    lightP: M(0xffffff, { emissive: 0xf4f6ff, emissiveIntensity: 0.9 }), steel: M(0xb9bec4, { metalness: 0.85, roughness: 0.32 }), steelD: M(0x8d939a, { metalness: 0.8, roughness: 0.4 }),
+    wool: M(0xe5c45a, { roughness: 1 }), gkG: M(0x8fbf9f, { roughness: 0.9 }), gkW: M(0xdedfdc, { roughness: 0.9 }), glet: M(0xf6f5f1, { roughness: 0.95 }), joint: M(0xffffff, { roughness: 1 }),
+    lav: M(0xfbfbf9, { roughness: 0.92 }), screed: M(0x9c9a95, { roughness: 1 }), hydro: M(0x6f8aa3, { roughness: 0.75 }), band: M(0x2e4a68, { roughness: 0.7 }),
+    pvc: M(0x8c9196, { roughness: 0.5 }), pvcO: M(0xd86a2a, { roughness: 0.5 }), red: M(0xc0392b, { roughness: 0.45 }), blue: M(0x2f6fb3, { roughness: 0.45 }), conduit: M(0xe8792b, { roughness: 0.6 }),
+    geb: M(0x2464a8, { roughness: 0.5 }), grout: M(0xd9d6d0, { roughness: 0.9 }), white: M(0xfdfdfd, { roughness: 0.12, metalness: 0.0 }), gold: M(0xe6c07a, { metalness: 0.75, roughness: 0.28, emissive: 0x3a2a10 }),
+    black: M(0x161718, { roughness: 0.35, metalness: 0.4 }), glass: new THREE.MeshPhysicalMaterial({ color: 0xeaf4f6, roughness: 0.03, transmission: 0.0, transparent: true, opacity: 0.22, metalness: 0.1 }),
+    walnut: M(0xffffff, { map: walnut, roughness: 0.45 }), stone: M(0xf4f2ee, { roughness: 0.2 }), mirror: M(0xc9d1d6, { metalness: 0.95, roughness: 0.04, emissive: 0x1c2024 }), led: M(0xffffff, { emissive: 0xfff1d6, emissiveIntensity: 2.2 }),
+    card: M(0x9fb3c4, { roughness: 1 }), tape: M(0xe8792b, { roughness: 0.6, emissive: 0x3a1500 }), plant: M(0x3f7a3c, { roughness: 0.8 }), pot: M(0x2b2b2b, { roughness: 0.5 }), towel: M(0xece7df, { roughness: 1 }),
+    wardW: M(0xf3f1ec, { roughness: 0.5 }), wardD: M(0x8a6a4e, { roughness: 0.55 }), alu: M(0x3b3e43, { metalness: 0.7, roughness: 0.35 }), oglass: new THREE.MeshPhysicalMaterial({ color: 0xcfe0ea, roughness: 0.05, transparent: true, opacity: 0.28 }),
+    skin: M(0xc99478, { roughness: 0.7 }), pants: M(0x2c3139, { roughness: 0.9 }), jacket: M(0x23272e, { roughness: 0.85 }), vest: M(0xff7a1a, { roughness: 0.6, emissive: 0x301000 }), vest2: M(0xd7f22a, { roughness: 0.6, emissive: 0x2a3300 }),
+    boot: M(0x2a211b, { roughness: 0.7 }), helm: M(0xf4f4f0, { roughness: 0.35 }), dark: M(0x2a2d32, { roughness: 0.6, metalness: 0.3 })
+  };
+  const HO = 2.8, HB = 2.7, X1 = 4, Z1 = 1.5, DX0 = 3.1, DX1 = 3.9, DH = 2.1, XL = -0.125;
+  mat.ward = M(0x4a413b, { roughness: 0.55 }); mat.wardL = M(0x55493f, { roughness: 0.5 }); mat.leather = M(0x1a1a1c, { roughness: 0.4 }); mat.fire = M(0xb9b8a6, { roughness: 0.6, metalness: 0.2 });
+
+
+  // ---------- birou existent (după poze) ----------
+  const shell = G('shell');
+  box(shell, mat.floor, -2.5, -0.05, -0.25, 5.2, 0, 5.6);
+  box(shell, mat.wallOld, -2.5, 0, -0.25, 5.2, HO, 0); box(shell, mat.wallOld, -2.7, 0, 0, -2.5, HO, 5.6);
+  // fereastra pe peretele din stânga
+  box(shell, M(0xbcd3e4, { emissive: 0x8fa9bf, roughness: 0.1 }), -2.5, 0.95, 1.05, -2.49, 2.2, 2.25, false); [[0.9, 0.95], [2.2, 2.25]].forEach(([a, b]) => box(shell, mat.black, -2.52, a, 1.0, -2.46, b, 2.3)); [[1.0, 1.05], [2.25, 2.3], [1.62, 1.68]].forEach(([a, b]) => box(shell, mat.black, -2.52, 0.9, a, -2.46, 2.25, b));
+  // stâlp + tablou electric montat pe perete, între stâlp și noul perete al băii
+  box(shell, mat.wallOld, -1.75, 0, 0, -1.05, HO, 0.62);
+  box(shell, mat.wallOld, -0.9, 0, 0, -0.48, 1.15, 0.13); box(shell, mat.fire, -0.95, 1.15, 0, -0.43, 1.95, 0.15); box(shell, M(0x3a3a36), -0.93, 1.17, 0.15, -0.45, 1.93, 0.152, false);
+  const tdoor = new THREE.Group(); tdoor.name = 'tdoor'; tdoor.position.set(-0.43, 0, 0.155); all.add(tdoor);
+  box(tdoor, mat.fire, -0.52, 1.15, 0, 0, 1.95, 0.02); box(tdoor, M(0xf2c21c, { emissive: 0x2a2000 }), -0.2, 1.68, 0.02, -0.08, 1.8, 0.025, false); box(tdoor, mat.dark, -0.49, 1.5, 0.02, -0.46, 1.6, 0.04);
+  // țeava de apă existentă cu robinet roșu, la colț
+  cyl(shell, mat.white, 0.016, 0.4, -0.25, 0.09, 0.05, 0, Math.PI / 2, 10); cyl(shell, mat.red, 0.03, 0.05, -0.3, 0.13, 0.05, 0, 0, 10);
+  // pereți de sticlă (sala de ședințe) + ușă de sticlă
+  const gl = G('glass'); box(gl, mat.oglass, 4.9, 0, 0, 4.92, HO, 5.6, false);
+  [0, 1.6, 2.7, 4.2, 5.6].forEach(z => box(gl, mat.black, 4.88, 0, z - 0.02, 4.94, HO, z + 0.02)); box(gl, mat.black, 4.88, 2.3, 0, 4.94, 2.34, 5.6);
+  box(gl, mat.black, 4.86, 0.9, 2.45, 4.88, 1.6, 2.48);
+  // fotoliu negru
+  const arm = G('arm'); box(arm, mat.leather, 3.9, 0.1, 2.4, 4.7, 0.45, 3.2); box(arm, mat.leather, 4.55, 0.1, 2.4, 4.75, 0.85, 3.2); box(arm, mat.leather, 3.9, 0.1, 2.3, 4.7, 0.65, 2.45); box(arm, mat.leather, 3.9, 0.1, 3.15, 4.7, 0.65, 3.3);
+  // tavan Armstrong 60×60 cu guri de ventilație
+  const ceilO = G('ceilO');
+  box(ceilO, mat.armst, -2.5, HO, -0.25, 5.2, HO + 0.02, 5.6, false);
+  for (let x = -2.4; x <= 5.2; x += 0.6) box(ceilO, mat.grid, x - 0.012, HO - 0.012, -0.25, x + 0.012, HO, 5.6, false);
+  for (let z = 0; z <= 5.6; z += 0.6) box(ceilO, mat.grid, -2.5, HO - 0.012, z - 0.012, 5.2, HO, z + 0.012, false);
+  [[1.2, 2.4], [-1.2, 3.6], [2.4, 4.2]].forEach(([x, z]) => box(ceilO, mat.lightP, x, HO - 0.014, z, x + 0.6, HO - 0.004, z + 0.6, false));
+  [[3.6, 1.8], [-1.8, 1.8]].forEach(([x, z]) => { box(ceilO, mat.dark, x, HO - 0.02, z, x + 0.6, HO - 0.004, z + 0.6, false); for (let k = 1; k < 5; k++) box(ceilO, mat.grid, x + k * 0.06, HO - 0.03, z + k * 0.06, x + 0.6 - k * 0.06, HO - 0.02, z + 0.6 - k * 0.06, false); });
+
+  // ---------- etapa 0: situația actuală — dulapurile ----------
+  const ward = G('ward');
+  box(ward, mat.ward, 0.0, 0.02, 0.0, 1.0, 2.35, 0.6); box(ward, M(0x2c2622), 0.498, 0.05, 0.6, 0.502, 2.33, 0.601, false);
+  [0.43, 0.57].forEach(x => box(ward, mat.alu, x - 0.01, 1.05, 0.6, x + 0.01, 1.35, 0.63));
+  box(ward, mat.ward, 1.0, 0.02, 0.0, 4.0, 0.82, 0.5); box(ward, mat.wardL, 0.98, 0.82, 0.0, 4.02, 0.86, 0.53);
+  for (let i = 1; i < 6; i++) box(ward, M(0x2c2622), 1.0 + i * 0.5 - 0.002, 0.05, 0.5, 1.0 + i * 0.5 + 0.002, 0.8, 0.501, false);
+  [1.45, 1.55, 2.45, 2.55, 3.45, 3.55].forEach(x => box(ward, mat.alu, x - 0.008, 0.45, 0.5, x + 0.008, 0.7, 0.52));
+  for (let i = 0; i < 9; i++) box(ward, i % 3 ? mat.black : mat.red, 1.2 + i * 0.3, 0.86, 0.2, 1.38 + i * 0.3, 0.92, 0.28);
+  box(ward, mat.black, 1.9, 1.5, 0.0, 3.0, 2.1, 0.03); box(ward, mat.white, 1.94, 1.54, 0.03, 2.96, 2.06, 0.035, false);
+  cyl(ward, mat.white, 0.2, 0.3, 4.4, 0.15, 0.45); for (let i = 0; i < 14; i++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), mat.plant); lf.position.set(4.4 + Math.cos(i * 1.7) * 0.3, 1.1 + (i % 4) * 0.15, 0.45 + Math.sin(i * 1.7) * 0.3); ward.add(lf); }
+  cyl(ward, M(0x6b4f35), 0.03, 0.9, 4.4, 0.7, 0.45);
+  const trace = G('trace'); // trasare (ca liniile roșii din poze)
+  const tm = mat.tape;
+  box(trace, tm, XL, 0.002, Z1, X1 + 0.125, 0.008, Z1 + 0.125, false); box(trace, tm, X1, 0.002, 0, X1 + 0.125, 0.008, Z1 + 0.125, false); box(trace, tm, XL, 0.002, 0, 0, 0.008, Z1 + 0.125, false);
+  box(trace, tm, XL, HO - 0.03, Z1, X1 + 0.125, HO - 0.01, Z1 + 0.125, false); box(trace, tm, X1, HO - 0.03, 0, X1 + 0.125, HO - 0.01, Z1, false);
+  box(trace, tm, X1, 0, 0.005, X1 + 0.125, HO, 0.012, false); box(trace, tm, XL, 0, 0.005, 0, HO, 0.012, false);
+  const prot = G('prot'); box(prot, mat.card, -0.4, 0.0, 1.75, 4.6, 0.004, 3.6, false);
+
+  // ---------- etapa 1: schelet metalic CW/UW ----------
+  const frame = G('frame'); const fs = cm(mat.steel), fsd = cm(mat.steelD);
+  [[XL, DX0], [DX1, X1 + 0.125]].forEach(([a, b]) => box(frame, fsd, a, 0, 1.525, b, 0.04, 1.6));
+  box(frame, fsd, XL, HO - 0.04, 1.525, X1 + 0.125, HO, 1.6); box(frame, fs, DX0, DH, 1.525, DX1, DH + 0.05, 1.6);
+  [-0.07, 0.55, 1.15, 1.75, 2.35, 2.95, DX0 - 0.02, DX1 + 0.02, 4.07].forEach(x => box(frame, fs, x - 0.025, 0, 1.525, x + 0.025, HO, 1.6));
+  box(frame, fs, 3.475, DH, 1.525, 3.525, HO, 1.6);
+  box(frame, cm(M(0x222222, { roughness: 1 })), XL, 0, 1.52, X1 + 0.125, 0.006, 1.605, false);
+  for (let x = 0.1; x < X1; x += 0.5) if (x < DX0 || x > DX1) { cyl(frame, cm(mat.dark), 0.009, 0.012, x, 0.045, 1.5625, 0, 0, 8); cyl(frame, mat.dark, 0.009, 0.012, x, HO - 0.045, 1.5625, 0, 0, 8); }
+  [DX0 - 0.02, DX1 + 0.02].forEach(x => box(frame, fs, x - 0.035, 0, 1.52, x + 0.035, HO, 1.605));
+  const fe = G('frameE');
+  [[4.025, 4.1], [-0.1, -0.025]].forEach(([a, b]) => { box(fe, mat.steelD, a, 0, 0, b, 0.04, 1.5); box(fe, mat.steelD, a, HO - 0.04, 0, b, HO, 1.5);
+    [0.03, 0.6, 1.2].forEach(z => box(fe, mat.steel, a, 0, z - 0.025, b, HO, z + 0.025));
+    box(fe, M(0x222222), a - 0.005, 0, 0, b + 0.005, 0.006, 1.5, false); for (let z = 0.2; z < 1.5; z += 0.5) cyl(fe, mat.dark, 0.009, 0.012, (a + b) / 2, 0.045, z, 0, 0, 8); });
+  [0.4, 1.6].forEach(y => box(fe, mat.steelD, 4.025, y, 0.03, 4.1, y + 0.05, 1.2)); box(fe, M(0xc9a46b), 4.0, 0.35, 0.25, 4.025, 1.7, 0.95);
+  const pile1 = G('pile1'); for (let i = 0; i < 6; i++) box(pile1, mat.gkG, 1.0, 0.02 + i * 0.026, 3.9, 2.2, 0.045 + i * 0.026, 4.5);
+  for (let i = 0; i < 10; i++) box(pile1, mat.steel, -0.3, 0.02 + (i % 3) * 0.05, 2.6 + Math.floor(i / 3) * 0.08, 2.5, 0.06 + (i % 3) * 0.05, 2.65 + Math.floor(i / 3) * 0.08);
+
+  // ---------- etapa 2: instalații ----------
+  const pipes = G('pipes'); const GX = 0.9;
+  box(pipes, mat.steelD, GX - 0.25, 0, 0.03, GX - 0.21, 1.12, 0.17); box(pipes, mat.steelD, GX + 0.21, 0, 0.03, GX + 0.25, 1.12, 0.17); box(pipes, mat.steelD, GX - 0.25, 1.08, 0.03, GX + 0.25, 1.12, 0.17); box(pipes, mat.steelD, GX - 0.25, 0.35, 0.03, GX + 0.25, 0.39, 0.17);
+  box(pipes, mat.geb, GX - 0.19, 0.62, 0.04, GX + 0.19, 1.06, 0.15); cyl(pipes, mat.white, 0.05, 0.14, GX, 0.23, 0.22, Math.PI / 2);
+  cyl(pipes, mat.pvc, 0.055, GX + 0.125, (GX - 0.125) / 2, 0.12, 0.09, 0, Math.PI / 2); cyl(pipes, mat.pvcO, 0.06, 0.06, XL + 0.01, 0.12, 0.09, 0, Math.PI / 2);
+  cyl(pipes, mat.pvc, 0.03, 1.7, 1.75, 0.08, 0.07, 0, Math.PI / 2); cyl(pipes, mat.pvc, 0.03, 0.45, 2.6, 0.3, 0.07);
+  [[mat.blue, 0.34], [mat.red, 0.4]].forEach(([m, y], k) => { cyl(pipes, m, 0.012, 2.9, 1.33, y, 0.04, 0, Math.PI / 2, 8);
+    [[GX + 0.1, 0.95], [2.5 + k * 0.2, 0.58]].forEach(([x, top], j) => { if (j === 0 && k === 1) return; cyl(pipes, m, 0.012, top - y, x, (top + y) / 2, 0.04, 0, 0, 8); }); });
+  [[2.6, 2.1], [3.25, 1.1], [GX, 1.85], [1.75, 2.35]].forEach(([x, y0]) => { cyl(pipes, mat.conduit, 0.012, HB - y0, x, (HB + y0) / 2, 0.03, 0, 0, 8); box(pipes, mat.dark, x - 0.04, y0 - 0.04, 0.0, x + 0.04, y0 + 0.04, 0.05); });
+  cyl(pipes, mat.conduit, 0.012, 1.2, 3.97, 1.85, 0.6, 0, 0, 8); box(pipes, mat.dark, 3.94, 1.21, 0.56, 3.99, 1.29, 0.64);
+
+  // ---------- etapa 3: vată + gips-carton + pervaz + tavan ----------
+  const wool = G('wool'); const wm = cm(mat.wool);
+  const bays = [-0.07, 0.55, 1.15, 1.75, 2.35, 2.95, DX0 - 0.02]; for (let i = 0; i < bays.length - 1; i++) box(wool, wm, bays[i] + 0.03, 0.04, 1.535, bays[i + 1] - 0.03, HO - 0.04, 1.59, false);
+  box(wool, mat.wool, 4.035, 0.04, 0.06, 4.09, HO - 0.04, 1.47, false); box(wool, mat.wool, -0.09, 0.04, 0.06, -0.035, HO - 0.04, 1.47, false);
+  const bB = G('boardsB'); const gG = cm(mat.gkG);
+  box(bB, gG, XL, 0, 1.5, DX0, HO, 1.525); box(bB, gG, DX1, 0, 1.5, X1 + 0.125, HO, 1.525); box(bB, gG, DX0, DH, 1.5, DX1, HO, 1.525);
+  box(bB, mat.gkG, 4.0, 0, 0, 4.025, HO, 1.5); box(bB, mat.gkG, -0.025, 0, 0, 0, HO, 1.5);
+  const perv = G('perv'); box(perv, mat.gkG, 0.3, 0, 0, 1.5, 1.15, 0.22);
+  const ceilB = G('ceilB'); box(ceilB, M(0x8fbf9f, { roughness: 0.9, emissive: 0x302c28 }), 0, HB, 0, X1, HB + 0.025, Z1, false);
+  const offP = G('offP'); const gW = cm(mat.gkW); const gW2 = cm(M(0xe9eae7, { roughness: 0.9 })); const scr = cm(M(0x3a3d42, { metalness: 0.6 }));
+  [[XL, 1.075], [1.075, 2.275]].forEach(([a, b]) => box(offP, gW, a + 0.002, 0, 1.6, b - 0.002, HO, 1.6125));
+  [[XL, 0.475], [0.475, 1.675]].forEach(([a, b]) => box(offP, gW2, a + 0.002, 0, 1.6125, b - 0.002, HO, 1.625));
+  [-0.07, 0.55, 1.15].forEach(x => { for (let y = 0.15; y < HO; y += 0.25) cyl(offP, scr, 0.007, 0.004, x, y, 1.626, Math.PI / 2, 0, 6); });
+  [1.75, 2.35 - 0.6].forEach(x => { for (let y = 0.15; y < HO; y += 0.25) cyl(offP, scr, 0.007, 0.004, x, y, 1.6135, Math.PI / 2, 0, 6); }); box(offP, mat.gkW, 4.1, 0, 0, 4.125, HO, 1.625); box(offP, mat.gkW, XL, 0, 0, -0.1, HO, 0.8);
+  const pile3 = G('pile3'); for (let i = 0; i < 3; i++) box(pile3, mat.gkG, 1.0, 0.02 + i * 0.026, 3.9, 2.2, 0.045 + i * 0.026, 4.5);
+  for (let i = 0; i < 3; i++) cyl(pile3, mat.wool, 0.22, 1.2, 2.6 + i * 0.5, 0.22, 3.0, 0, Math.PI / 2);
+
+  // ---------- etapa 4: glet birou + hidroizolație ----------
+  const offF = G('offF'); const offMat = cm(mat.glet);
+  box(offF, offMat, XL, 0, 1.6, DX0, HO, 1.625); box(offF, offMat, DX1, 0, 1.6, X1 + 0.125, HO, 1.625); box(offF, offMat, DX0, DH, 1.6, DX1, HO, 1.625);
+  const offE = box(offF, mat.glet, 4.1, 0, 0, 4.125, HO, 1.625); const offL = box(offF, mat.glet, XL, 0, 0, -0.1, HO, 1.625);
+  const joints = G('joints'); const jm = cm(mat.joint); [0.475, 1.675, 2.875].forEach(x => box(joints, jm, x - 0.04, 0, 1.624, x + 0.04, HO, 1.628, false));
+  box(joints, mat.joint, 4.124, 0, 0.56, 4.128, HO, 0.64, false); box(joints, mat.joint, XL - 0.004, 0, 0.56, XL, HO, 0.64, false);
+  const hyd = G('hydro'); const hm = cm(mat.hydro), bm = cm(mat.band);
+  box(hyd, mat.hydro, 0, 0, 0, X1, 0.012, Z1);
+  [[0, 0, X1, 0.006, 'z'], [0, 0, 0.006, Z1, 'x'], [3.994, 0, 4.0, Z1, 'x']].forEach(([a, b, c, d]) => box(hyd, mat.hydro, a, 0.01, b, c, 0.25, d));
+  box(hyd, hm, 0, 0.01, 1.494, DX0, 0.25, 1.5); box(hyd, hm, DX1, 0.01, 1.494, X1, 0.25, 1.5);
+  box(hyd, mat.hydro, 1.85, 0.25, 0, 3.4, 1.4, 0.006); box(hyd, mat.hydro, 0.3, 0, 0, 1.5, 1.155, 0.225);
+  box(hyd, mat.band, 0, 0.012, 0.006, X1, 0.1, 0.012, false); box(hyd, mat.band, 0.006, 0.012, 0, 0.012, 0.1, Z1, false); box(hyd, bm, 0, 0.012, 1.488, DX0, 0.1, 1.494, false); box(hyd, mat.band, 3.988, 0.012, 0, 3.994, 0.1, Z1, false);
+
+  // ---------- etapa 5: gresie + faianță Calacatta 60×120 ----------
+  const tiles = G('tiles'); let tk = 0; const Y0 = 0.02;
+  const tmat = (gold, cut) => { const t = (gold ? MG : MW)[tk++ % (gold ? 3 : 4)]; const m = gold ? M(0xffffff, { map: t, roughness: 0.45, envMapIntensity: 0.6 }) : new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: t, roughness: 0.12, clearcoat: 0.8, clearcoatRoughness: 0.08, envMapIntensity: 1.0 }); return cut ? cm(m) : m; };
+  const GAP = 0.002;
+  function tileWall(axis, c, a0, a1, y0, y1, cut, skip) {
+    const d = c < 0.5 ? 0.012 : -0.012; const off = c; const gm = cut ? cm(mat.grout) : mat.grout;
+    if (axis === 'z') box(tiles, gm, a0, y0, Math.min(off, off + d), a1, y1, Math.max(off, off + d) - 0.001, false); else box(tiles, gm, Math.min(off, off + d), y0, a0, Math.max(off, off + d) - 0.001, y1, a1, false);
+    for (let a = a0; a < a1 - 0.01; a += 0.6) for (let y = y0; y < y1 - 0.01; y += 1.2) {
+      const b = Math.min(a + 0.6, a1), t = Math.min(y + 1.2, y1); if (skip && skip(a, b, y, t)) continue; const m = tmat(false, cut);
+      if (axis === 'z') box(tiles, m, a + GAP, y + GAP, Math.min(off, off + d), b - GAP, t - GAP, Math.max(off, off + d), false); else box(tiles, m, Math.min(off, off + d), y + GAP, a + GAP, Math.max(off, off + d), t - GAP, b - GAP, false);
+      m.map = m.map.clone(); m.map.repeat.set((b - a) / 0.6, (t - y) / 1.2); m.map.offset.set(rnd() * 0.3, rnd() * 0.3); m.map.needsUpdate = true; } }
+  tileWall('z', 0, 0, X1, Y0, HB); tileWall('x', 0, 0, Z1, Y0, HB); tileWall('x', 4.0, 0, Z1, Y0, HB);
+  tileWall('z', 1.5, 0, X1, Y0, HB, true, (a, b, y, t) => b > DX0 + 0.01 && a < DX1 - 0.01 && y < DH);
+  box(tiles, tmat(false), 0.3, 1.15, 0, 1.5, 1.165, 0.235); box(tiles, tmat(false), 0.3, Y0, 0.22, 1.5, 1.15, 0.235); box(tiles, tmat(false), 1.485, Y0, 0, 1.5, 1.15, 0.235); box(tiles, tmat(false), 0.3, Y0, 0, 0.315, 1.15, 0.235);
+  box(tiles, mat.gold, 0.3, 1.158, 0.232, 1.5, 1.168, 0.238, false);
+  // nișă decorativă cu LED deasupra pervazului
+  box(tiles, mat.gold, 0.45, 1.42, 0.012, 1.35, 1.78, 0.03, false); box(tiles, M(0xefe9df, { roughness: 0.3 }), 0.47, 1.44, 0.013, 1.33, 1.76, 0.032, false);
+  box(tiles, mat.led, 0.48, 1.745, 0.032, 1.32, 1.755, 0.04, false);
+  box(tiles, mat.grout, 0, Y0 - 0.008, 0, X1, Y0, Z1, false);
+  for (let x = 0; x < X1 - 0.01; x += 1.2) for (let z = 0; z < Z1 - 0.01; z += 0.6) { const b = Math.min(x + 1.2, X1), t = Math.min(z + 0.6, Z1); const m = tmat(true);
+    m.map = m.map.clone(); m.map.rotation = Math.PI / 2; m.map.repeat.set((t - z) / 0.6, (b - x) / 1.2); m.map.needsUpdate = true; box(tiles, m, x + GAP, 0.0, z + GAP, b - GAP, Y0, t - GAP, false); }
+  box(tiles, mat.gold, DX0, 0.0, 1.5, DX1, Y0 + 0.004, 1.625, false);
+  const pile5 = G('pile5'); for (let i = 0; i < 5; i++) box(pile5, M(0xd8c7a6), 1.0, 0.02 + i * 0.03, 3.9, 2.25, 0.048 + i * 0.03, 4.55);
+  cyl(pile5, M(0xf0f0f0), 0.16, 0.36, 2.8, 0.18, 2.6); cyl(pile5, M(0x9bb0c4), 0.16, 0.36, 3.2, 0.18, 2.7);
+
+  // ---------- etapa 6: obiecte sanitare + ușă + lavabil ----------
+  const fix = G('fix');
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 20), mat.white); bowl.scale.set(0.95, 0.75, 1.45); bowl.position.set(GX, 0.38, 0.47); bowl.castShadow = true; fix.add(bowl);
+  box(fix, mat.white, GX - 0.18, 0.18, 0.235, GX + 0.18, 0.43, 0.5); box(fix, mat.white, GX - 0.18, 0.42, 0.235, GX + 0.18, 0.44, 0.76);
+  box(fix, mat.black, GX - 0.15, 0.9, 0.236, GX + 0.15, 1.06, 0.245); box(fix, mat.gold, GX - 0.11, 0.93, 0.245, GX - 0.01, 1.03, 0.25); box(fix, mat.gold, GX + 0.01, 0.93, 0.245, GX + 0.11, 1.03, 0.25);
+  cyl(fix, mat.gold, 0.012, 0.16, 1.62, 0.75, 0.06, 0, Math.PI / 2); cyl(fix, mat.white, 0.06, 0.1, 1.62, 0.75, 0.07, 0, Math.PI / 2, 20);
+  // mobilier lavoar nuc 120 cm
+  box(fix, mat.walnut, 2.0, 0.42, 0.012, 3.2, 0.84, 0.5); box(fix, mat.gold, 2.03, 0.62, 0.5, 3.17, 0.635, 0.51); box(fix, M(0x2c1c10), 2.598, 0.44, 0.5, 2.602, 0.83, 0.501, false);
+  box(fix, mat.stone, 1.98, 0.84, 0.012, 3.22, 0.875, 0.52);
+  const bas = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.13, 40), mat.white); bas.position.set(2.6, 0.94, 0.28); bas.castShadow = true; fix.add(bas);
+  cyl(fix, mat.gold, 0.016, 0.3, 2.6, 1.03, 0.07); cyl(fix, mat.gold, 0.014, 0.17, 2.6, 1.17, 0.14, Math.PI / 2);
+  box(fix, mat.led, 2.05, 1.16, 0.012, 3.15, 2.06, 0.02, false); box(fix, mat.mirror, 2.08, 1.19, 0.02, 3.12, 2.03, 0.028, false);
+  cyl(fix, mat.stone, 0.03, 0.12, 3.0, 0.94, 0.15); cyl(fix, mat.black, 0.025, 0.16, 2.2, 0.96, 0.15);
+  // calorifer port-prosop negru
+  for (let y = 0.45; y <= 1.55; y += 0.11) cyl(fix, mat.black, 0.012, 0.55, 3.96, y, 0.6, Math.PI / 2, 0, 8);
+  cyl(fix, mat.black, 0.016, 1.15, 3.96, 1.0, 0.32, 0, 0, 8); cyl(fix, mat.black, 0.016, 1.15, 3.96, 1.0, 0.88, 0, 0, 8);
+  // ușă nuc, deschisă spre birou
+  const doorM = cm(mat.walnut); const door = new THREE.Group(); door.position.set(DX1 - 0.02, 0, 1.62); door.rotation.y = 1.15; fix.add(door);
+  box(door, doorM, -0.76, 0.01, 0, 0, 2.08, 0.04); box(door, mat.gold, -0.7, 1.0, 0.04, -0.58, 1.02, 0.06, false);
+  const tocM = cm(mat.white); box(fix, tocM, DX0 - 0.03, 0, 1.495, DX0, DH + 0.03, 1.635); box(fix, tocM, DX1, 0, 1.495, DX1 + 0.03, DH + 0.03, 1.635); box(fix, tocM, DX0 - 0.03, DH, 1.495, DX1 + 0.03, DH + 0.03, 1.635);
+  const plinth = G('plinth'); box(plinth, mat.white, XL, 0, 1.625, DX0 - 0.03, 0.07, 1.64); box(plinth, mat.white, DX1 + 0.03, 0, 1.625, 4.14, 0.07, 1.64); box(plinth, mat.white, 4.125, 0, 0.62, 4.14, 0.07, 1.64); box(plinth, mat.white, XL - 0.015, 0, 0.6, XL, 0.07, 1.64);
+  const spots = G('spots'); [[0.9, 0.75], [2.6, 0.75], [3.5, 0.9]].forEach(([x, z]) => cyl(spots, mat.led, 0.045, 0.01, x, HB - 0.006, z, 0, 0, 20)); box(spots, mat.grid, 1.6, HB - 0.01, 0.6, 1.85, HB - 0.002, 0.85, false);
+  const bl = new THREE.PointLight(0xffe6c4, 3.2, 6, 1.6); bl.position.set(2.0, 2.45, 0.8); bl.name = 'blight'; all.add(bl);
+  const ml = new THREE.PointLight(0xfff0d8, 1.2, 2.2, 2); ml.position.set(2.6, 1.6, 0.35); all.add(ml);
+
+  // lamele nuc pe peretele din stânga + LED-uri calde
+  const lux = G('lux');
+  for (let z = 0.06; z < 1.44; z += 0.055) box(lux, mat.walnut, 0.012, 0.02, z, 0.034, HB - 0.01, z + 0.04);
+  box(lux, mat.led, 0.013, HB - 0.03, 0.02, 0.04, HB - 0.02, 1.48, false);
+  box(lux, mat.led, 2.02, 0.405, 0.3, 3.18, 0.415, 0.48, false);
+  const sp = []; [[0.9, 0.75], [2.6, 0.75], [3.5, 0.9]].forEach(([x, z]) => { const l = new THREE.SpotLight(0xffd9a8, 6, 4, 0.75, 0.6, 1.5); l.position.set(x, HB - 0.02, z); l.target.position.set(x, 0, z * 0.6); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); all.add(l, l.target); sp.push(l); });
+  const nl = new THREE.PointLight(0xffc98a, 0.5, 1.2, 2); nl.position.set(0.9, 1.7, 0.12); all.add(nl); const ul = new THREE.PointLight(0xffc98a, 0.6, 1.0, 2); ul.position.set(2.6, 0.3, 0.45); all.add(ul);
+  const deco = G('deco');
+  box(deco, mat.towel, 3.93, 1.2, 0.4, 3.99, 1.58, 0.8); box(deco, mat.towel, 3.93, 0.7, 0.45, 3.99, 1.05, 0.75);
+  cyl(deco, mat.pot, 0.13, 0.3, 3.6, 0.17, 1.2); for (let i = 0; i < 9; i++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), mat.plant); lf.scale.set(0.5, 1.8, 0.5); lf.position.set(3.6 + Math.cos(i) * 0.08, 0.55 + (i % 3) * 0.08, 1.2 + Math.sin(i) * 0.08); lf.rotation.z = Math.cos(i * 2) * 0.5; lf.rotation.x = Math.sin(i * 2) * 0.5; deco.add(lf); }
+  box(deco, M(0x2a2a2a, { roughness: 1 }), 2.2, Y0, 0.75, 3.0, Y0 + 0.008, 1.25, false);
+  cyl(deco, M(0xb79a5a, { metalness: 0.5, roughness: 0.4 }), 0.05, 0.22, 0.8, 1.55, 0.12); cyl(deco, mat.stone, 0.04, 0.12, 1.1, 1.5, 0.12);
+
+  // ---------- muncitori ----------
+  const CAP = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 12);
+  function limb(p, r, l, m, y0) { const mm = new THREE.Mesh(CAP(r, l), m); mm.position.y = y0; mm.castShadow = true; p.add(mm); return mm; }
+  let wk = 0;
+  function worker(g, x, z, rot, pose = 'stand', arms = 'up') {
+    const w = new THREE.Group(); const vest = wk++ % 2 ? mat.vest : mat.vest2;
+    const P = { stand: { lean: 0.03, th: 0, kn: 0 }, crouch: { lean: 0.55, th: -1.3, kn: 2.25 }, bend: { lean: 0.6, th: -0.35, kn: 0.5 } }[pose];
+    const A = { up: { sh: -2.4, el: -0.3 }, front: { sh: -1.2, el: -0.4 }, down: { sh: -0.1, el: -0.2 }, low: { sh: -0.8, el: -0.6 } }[arms];
+    const TL = 0.42, SL = 0.44; const hipY = TL * Math.cos(P.th) + SL * Math.cos(P.th + P.kn) + 0.07;
+    const hips = new THREE.Group(); hips.position.y = hipY; w.add(hips);
+    [-1, 1].forEach(sd => { const th = new THREE.Group(); th.position.set(sd * 0.1, 0, 0); th.rotation.x = P.th; hips.add(th); limb(th, 0.075, TL - 0.12, mat.pants, -TL / 2);
+      const kn = new THREE.Group(); kn.position.y = -TL; kn.rotation.x = P.kn; th.add(kn); limb(kn, 0.062, SL - 0.1, mat.pants, -SL / 2);
+      const bt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 0.27), mat.boot); bt.position.set(0, -SL, 0.05); bt.rotation.x = -(P.th + P.kn); kn.add(bt); });
+    const torso = new THREE.Group(); torso.rotation.x = P.lean; hips.add(torso);
+    limb(torso, 0.15, 0.12, mat.pants, 0.02); limb(torso, 0.165, 0.32, mat.jacket, 0.34); limb(torso, 0.176, 0.24, vest, 0.33);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 16, 12), mat.skin); head.position.set(0, 0.76, 0.02); torso.add(head); limb(torso, 0.05, 0.06, mat.skin, 0.64);
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 8, 0, 6.283, 0, Math.PI / 2), mat.helm); helm.position.set(0, 0.8, 0.02); torso.add(helm);
+    [-1, 1].forEach(sd => { const sh = new THREE.Group(); sh.position.set(sd * 0.2, 0.56, 0); sh.rotation.x = A.sh; sh.rotation.z = sd * 0.1; torso.add(sh); limb(sh, 0.052, 0.2, mat.jacket, -0.14);
+      const el = new THREE.Group(); el.position.y = -0.29; el.rotation.x = A.el; sh.add(el); limb(el, 0.045, 0.18, mat.jacket, -0.12);
+      const gv = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), mat.dark); gv.position.y = -0.27; el.add(gv); });
+    w.position.set(x, 0, z); w.rotation.y = rot; g.add(w); return w; }
+  const CREW = [[[2.2, 2.0, Math.PI, 'crouch', 'low']],
+    [[1.3, 0.9, 0, 'stand', 'up'], [4.4, 2.2, -Math.PI / 2, 'stand', 'front']],
+    [[GX, 0.78, Math.PI, 'crouch', 'low'], [2.6, 0.85, Math.PI, 'stand', 'front']],
+    [[2.5, 0.85, Math.PI, 'stand', 'up'], [-1.6, 2.6, Math.PI / 2, 'stand', 'down']],
+    [[1.2, 0.8, Math.PI, 'bend', 'low'], [-1.6, 2.6, Math.PI / 2, 'stand', 'front']],
+    [[2.4, 0.9, Math.PI, 'crouch', 'low'], [3.5, 0.8, -Math.PI / 2, 'stand', 'front']],
+    [[2.6, 0.95, Math.PI, 'bend', 'front'], [-1.7, 2.8, Math.PI / 2, 'stand', 'up']], []];
+  CREW.forEach((c, d) => { const g = G('c' + d); c.forEach(a => worker(g, ...a)); });
+
+  // ---------- faze ----------
+  const vis = {
+    ward: p => p === 0, trace: p => p === 0, prot: p => p >= 1 && p <= 5, frame: p => p >= 1, frameE: p => p >= 1, pile1: p => p === 1 || p === 2, pipes: p => p === 2,
+    wool: p => p >= 3, boardsB: p => p >= 3, perv: p => p === 3 || p === 4, ceilB: p => p >= 3, offP: p => p === 3, pile3: p => p === 3, offF: p => p >= 4, joints: p => p === 4, hydro: p => p === 4,
+    tiles: p => p >= 5, pile5: p => p === 5, fix: p => p >= 6, lux: p => p >= 6, plinth: p => p >= 6, spots: p => p >= 6, deco: p => p >= 7
+  };
+  return {
+    setPhase(p, cut) {
+      const clip = cut === 1 || cut === true;
+      all.children.forEach(g => { if (vis[g.name]) g.visible = vis[g.name](p); if (/^c\d$/.test(g.name)) g.visible = g.name === 'c' + p; });
+      all.getObjectByName('ceilO').visible = !cut; all.getObjectByName('ceilB').visible = vis.ceilB(p) && !cut; all.getObjectByName('spots').visible = vis.spots(p) && !cut;
+      all.getObjectByName('blight').intensity = p >= 6 ? (cut ? 2.6 : 0.4) : 0; sp.forEach(l => l.intensity = p >= 6 ? (cut ? 1.5 : 2.2) : 0); nl.intensity = ul.intensity = p >= 6 ? 0.8 : 0; all.getObjectByName('ceilB').children[0].material.color.set(p >= 6 ? 0xf7f6f2 : 0x8fbf9f); ml.intensity = p >= 6 ? 1.2 : 0;
+      all.getObjectByName('tdoor').rotation.y = p === 8 ? 1.4 : 0; const c = p >= 6 ? 0xfbfbf9 : 0xf0efea; offMat.color.set(c); offE.material.color.set(c); offL.material.color.set(c);
+      cutMats.forEach(m => { m.clippingPlanes = clip ? [CUT] : null; m.needsUpdate = true; });
+    }
+  };
+}
+
+const PH = [{"d": "Ziua 1", "t": "Situația actuală și trasarea", "v": "cur", "cut": 0, "x": "Baia se face pe locul dulapurilor: de unde începe dulapul până puțin după capătul lui, 4,00 × 1,50 m. Dulapurile se demontează, iar tabloul electric rămâne liber.", "b": ["Demontăm dulapurile și mutăm mobilierul", "Protejăm pardoseala cu carton", "Trasăm pereții cu nivela laser"], "lab": [["Dulapurile se demontează", [0.5, 1.8, 0.6]], ["Baie 4,00 × 1,50 m", [2.0, 0, 1.56]], ["Tablou electric — rămâne liber", [-0.69, 1.55, 0.16]], ["Țeava de apă existentă", [-0.3, 0.13, 0.05]]]}, {"d": "Zilele 1–2", "t": "Schelet metalic CW/UW 75", "v": "grid", "cut": 2, "x": "Trei pereți noi pe schelet metalic: stânga 1,50 m, față 4,00 m, dreapta 1,50 m. Montanții se pun la 60 cm.", "b": ["UW pe bandă fonică, cu dibluri la 50 cm", "UW sus, ancorat în planșeu prin tavanul Armstrong", "Gol ușă 80 × 210 cm, cu profile UA și buiandrug", "Toleranță la verticalitate: 2 mm/m"], "lab": [["Caroiaj: montanți CW la 60 cm", [1.15, 1.9, 1.56]], ["Gol ușă 80 × 210, profile UA", [3.5, 2.1, 1.56]], ["Tablou electric între stâlp și perete — liber", [-0.69, 1.55, 0.16]]]}, {"d": "Ziua 3", "t": "Instalații", "v": "in", "cut": 1, "x": "Înainte de închiderea pereților: noi tragem instalația electrică. Apa, canalizarea și cadrul WC le face instalatorul beneficiarului.", "b": ["Tuburi și doze pentru oglindă, LED, calorifer, ventilator", "Instalațiile sanitare: instalatorul beneficiarului (nu intră în ofertă)"], "lab": [["Cadru Geberit pentru WC suspendat", [0.9, 1.0, 0.1]], ["Canalizare PVC Ø110 / Ø50", [0.5, 0.12, 0.09]], ["Apă rece / caldă PPR", [1.6, 0.4, 0.04]], ["Tuburi electrice și doze", [2.6, 2.1, 0.03]]]}, {"d": "Zilele 3–4", "t": "Vată minerală și gips-carton", "v": "board", "cut": 0, "x": "Spre birou: stratul 1 de gips-carton, vată minerală de 75 mm, apoi stratul 2 cu rosturi decalate. În baie se folosește gips-carton hidro (verde).", "b": ["Gips-carton 12,5 mm, 2 straturi pe fiecare față", "Șuruburi la 25 cm", "Pervaz pentru rezervorul îngropat", "Tavan din gips-carton hidro în baie"], "lab": [["Strat 1 gips-carton 12,5 mm", [1.75, 1.0, 1.6125]], ["Strat 2 cu rosturi decalate", [0.8, 2.0, 1.625]], ["Șuruburi la 25 cm", [0.55, 1.15, 1.626]], ["Vată minerală 75 mm", [2.6, 1.4, 1.6]]]}, {"d": "Ziua 5", "t": "Hidroizolație și glet", "v": "in", "cut": 1, "x": "Baia se hidroizolează cu membrană bicomponentă în 2 straturi. Spre birou, îmbinările se bandează și se gletuiesc.", "b": ["Hidroizolație pe pardoseală + 20 cm pe pereți", "Bandă de etanșare la colțuri", "Glet în 2 straturi, șlefuit, spre birou"], "lab": [["Hidroizolație pe toată pardoseala", [2.6, 0.012, 0.9]], ["Bandă de etanșare la colțuri", [0.006, 0.08, 0.75]], ["Hidroizolație în zona lavoarului", [2.6, 1.0, 0.006]]]}, {"d": "Zilele 6–8", "t": "Faianță și gresie Calacatta 60×120", "v": "in", "cut": 1, "x": "Faianță Calacatta alb lucios pe toată înălțimea, gresie Calacatta Gold mată, colțuri tăiate la 45° și profile aurii.", "b": ["Adeziv flexibil C2TE S1 + sistem de nivelare", "Chit epoxidic", "Nișă cu LED deasupra WC-ului"], "lab": [["Faianță Calacatta alb lucios 60×120", [3.4, 1.9, 0.0]], ["Gresie Calacatta Gold mat 120×60", [2.6, 0.02, 1.0]], ["Nișă cu LED și profil auriu", [0.9, 1.6, 0.03]]]}, {"d": "Zilele 8–9", "t": "Finisaje și dotări", "v": "in", "cut": 1, "x": "Noi montăm lamelele din nuc și ușa, iar spre birou dăm cu lavabil și montăm plinta. Obiectele sanitare le montează instalatorul beneficiarului.", "b": ["Lamele nuc, ușă, lavabil + plintă", "WC și lavoar: instalatorul beneficiarului"], "lab": [["WC suspendat rimless", [0.9, 0.45, 0.62]], ["Mobilier nuc 120 cm + lavoar pe blat", [2.6, 0.6, 0.5]], ["Oglindă LED", [2.6, 2.06, 0.02]]]}, {"d": "Ziua 10", "t": "Baia finalizată", "v": "r1", "cut": 0, "x": "Facem probele, siliconăm, curățăm și predăm baia gata de folosit.", "b": ["Probe de apă, scurgere și electrice", "Curățenie finală, biroul rămâne curat"], "lab": []}, {"d": "Verificare", "t": "Tabloul electric rămâne accesibil", "v": "left", "cut": 0, "x": "Tabloul electric este între stâlp și perete. Peretele din stânga al băii începe la circa 30 cm de el, iar ușa tabloului se deschide complet.", "b": ["≈ 30 cm liber între tablou și baie", "Ușa băii spre intrarea în birou"], "lab": [["Ușa tabloului se deschide liber", [-0.5, 1.6, 0.5]], ["≈ 30 cm liber până la peretele băii", [-0.28, 0.5, 0.45]]]}];
+const V = {"iso": [6.2, 5.0, 5.6, 1.4, 0.6, 0.7, 48], "cur": [-0.9, 1.55, 5.3, 2.4, 1.2, 0.0, 64], "in": [2.0, 1.75, 3.9, 2.0, 1.15, 0.2, 58], "wc": [2.5, 1.5, 2.9, 0.8, 0.9, 0.2, 55], "van": [1.1, 1.6, 3.0, 2.7, 1.1, 0.2, 58], "left": [-0.2, 1.5, 2.5, -0.65, 1.25, 0.1, 60], "det1": [0.75, 0.55, 2.35, 0.05, 0.12, 1.56, 52], "grid": [1.9, 1.45, 6.2, 1.9, 1.4, 1.56, 42], "board": [1.7, 1.5, 4.4, 1.1, 1.4, 1.6, 60], "r1": [3.75, 1.55, 1.3, 1.2, 1.05, 0.15, 74], "r3": [2.0, 1.6, 1.44, 2.0, 1.25, 0, 82]};
+const CUTV = { iso: 2, grid: 2, in: 1, wc: 1, van: 1 };
+const VIEWS = [["cur", "Din birou"], ["iso", "Ansamblu"], ["in", "Interior"], ["r1", "Randare"], ["grid", "Caroiaj"], ["det1", "Prindere schelet"], ["board", "Gips-carton"], ["left", "Tablou electric"]];
+const canvas = document.getElementById('view');
+const r = new THREE.WebGLRenderer({ canvas, antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2));
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xe9edf1);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a68, 0.7)); const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+const sun = new THREE.DirectionalLight(0xfff4e6, 1.6); sun.position.set(9, 9, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4;
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 }); sun.shadow.bias = -0.0003; sun.target.position.set(3, 0, 2); scene.add(sun, sun.target);
+const S = buildScene(THREE, scene); { const c5 = scene.getObjectByName('c5'); if (c5) c5.removeFromParent(); }
+const cam = new THREE.PerspectiveCamera(55, 1, 0.05, 100);
+const ctl = new OrbitControls(cam, canvas); ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.maxPolarAngle = Math.PI * 0.95;
+const comp = new EffectComposer(r); comp.addPass(new RenderPass(scene, cam)); const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.25, 0.4, 1.6); comp.addPass(bloom); comp.addPass(new OutputPass());
+const ZC = [new THREE.Plane(new THREE.Vector3(0, 0, -1), 1.47)];
+let phase = 7, view = 'r1', tween = null;
+const vb = document.getElementById('views');
+VIEWS.forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.dataset.v = k; b.addEventListener('click', () => { stop(); go(k); }); vb.appendChild(b); });
+function applyCut() { const c = CUTV[view] || 0; S.setPhase(phase, c); r.clippingPlanes = c === 1 ? ZC : []; r.toneMappingExposure = view[0] === 'r' ? 0.8 : 1.0; }
+function go(k, now) {
+ view = k; vb.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k)); applyCut();
+ const a = V[k]; const p1 = new THREE.Vector3(a[0], a[1], a[2]), t1 = new THREE.Vector3(a[3], a[4], a[5]);
+ if (now) { cam.position.copy(p1); ctl.target.copy(t1); cam.fov = a[6]; cam.updateProjectionMatrix(); tween = null; return; }
+ tween = { p0: cam.position.clone(), t0: ctl.target.clone(), f0: cam.fov, p1, t1, f1: a[6], s: performance.now() };
+}
+const labels = document.getElementById('labels'); let marks = [];
+function setLabels() { labels.innerHTML = ''; marks = PH[phase].lab.map(([t, p]) => { const d = document.createElement('div'); d.className = 'lb'; d.textContent = t; labels.appendChild(d); return { d, p: new THREE.Vector3(...p) }; }); }
+const v3 = new THREE.Vector3();
+function place() { const w = canvas.clientWidth, h = canvas.clientHeight; const show = view === PH[phase].v;
+ marks.forEach(m => { v3.copy(m.p).project(cam); if (!show || v3.z > 1 || Math.abs(v3.x) > 0.98 || Math.abs(v3.y) > 0.95) { m.d.hidden = true; return; } m.d.hidden = false; const hw = m.d.offsetWidth / 2 + 8; m.d.style.left = Math.min(w - hw, Math.max(hw, (v3.x + 1) / 2 * w)) + 'px'; m.d.style.top = ((1 - v3.y) / 2 * h) + 'px'; }); }
+const ticks = document.getElementById('ticks'); const SHORT = ['Situația', 'Schelet', 'Instalații', 'Rigips', 'Hidroizolație', 'Gresie', 'Finisaje', 'Gata', 'Tablou'];
+PH.forEach((p, i) => { const s = document.createElement('button'); s.innerHTML = '<small>Etapa ' + i + '</small>' + SHORT[i]; s.title = p.t; s.setAttribute('role', 'tab'); s.addEventListener('click', () => { stop(); setPhase(i, true); }); ticks.appendChild(s); });
+function setPhase(i, move) {
+ phase = i; if (move) go(PH[i].v); else applyCut();
+ document.getElementById('day').textContent = 'Etapa ' + i + ' · ' + PH[i].d; document.getElementById('ttl').textContent = PH[i].t; document.getElementById('desc').textContent = PH[i].x;
+ const ops = document.getElementById('ops'); ops.innerHTML = ''; PH[i].b.forEach(t => { const li = document.createElement('li'); li.textContent = t; ops.appendChild(li); });
+ document.getElementById('prog').style.width = (i / 8 * 100) + '%'; ticks.querySelectorAll('button').forEach((s, k) => { s.classList.toggle('on', k === i); s.setAttribute('aria-selected', k === i); if (k === i && timer) s.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); setLabels();
+}
+let timer = null; const play = document.getElementById('play');
+function stop() { if (timer) { clearInterval(timer); timer = null; play.textContent = '▶ Redă tot'; play.setAttribute('aria-pressed', 'false'); } }
+play.addEventListener('click', () => { if (timer) { stop(); return; } let i = phase >= 8 ? 0 : phase; setPhase(i, true); play.textContent = '❚❚ Pauză'; play.setAttribute('aria-pressed', 'true');
+ timer = setInterval(() => { i++; if (i > 8) { stop(); return; } setPhase(i, true); }, 4200); });
+function resize() { const b = canvas.parentElement.getBoundingClientRect(); r.setSize(b.width, b.height, false); comp.setSize(b.width, b.height); cam.aspect = b.width / Math.max(1, b.height); cam.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(canvas.parentElement); resize();
+setPhase(0); go('cur', true);
+document.getElementById('load').hidden = true;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+r.setAnimationLoop(now => {
+ if (tween) { const t = Math.min(1, (now - tween.s) / 1300), e = ease(t); cam.position.lerpVectors(tween.p0, tween.p1, e); ctl.target.lerpVectors(tween.t0, tween.t1, e); cam.fov = tween.f0 + (tween.f1 - tween.f0) * e; cam.updateProjectionMatrix(); if (t >= 1) tween = null; }
+ ctl.update(); comp.render(); place();
+});
+</script>
+
+</body>
+</html>
